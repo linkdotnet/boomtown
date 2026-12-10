@@ -79,6 +79,8 @@ h2 { font-size: clamp(32px, 5vw, 54px); font-weight: 800; }
 .feature:nth-child(even) .media { order: 2; }
 .feature .media { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; background: var(--bg2); box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 1px var(--line); }
 .feature video, .feature .media img { width: 100%; height: 100%; object-fit: cover; }
+.trailer { margin-top: 28px; border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; background: var(--bg2); box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 1px var(--line); }
+.trailer video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feature h3 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; margin-bottom: 8px; }
 .feature .sub { color: var(--acc); font-weight: 600; margin: 0 0 14px; }
 .feature ul { margin: 0; padding: 0; list-style: none; color: #cfd9e6; }
