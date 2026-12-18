@@ -47,9 +47,9 @@ tourclip 7 530
 # Gallery stills: 1280 + 640 WebP. g6–g8 are reel frames: the village, the grown town, the town at night; g9–g10 tour frames: the night skyline, the park.
 for t in 2 15.5 23.5; do ff -ss $t -i raw/grow.mp4 -frames:v 1 raw/grow-$t.png; done
 i=0
-# g9 night skyline and g10 park are hero tour frames.
+# g9 night skyline and g10 park are hero tour frames; g11–g13 the Meshy building street (?store=meshy stills).
 for f in 1800 670 600; do cp "$FRAMES/$(printf %05d "$f").png" raw/tour-$f.png; done
-for src in raw/scene-1/end.jpg raw/scene-2/start.jpg raw/scene-3/start.jpg raw/scene-4/end.jpg raw/scene-5/start.jpg raw/grow-2.png raw/grow-15.5.png raw/grow-23.5.png raw/tour-1800.png raw/tour-670.png; do
+for src in raw/scene-1/end.jpg raw/scene-2/start.jpg raw/scene-3/start.jpg raw/scene-4/end.jpg raw/scene-5/start.jpg raw/grow-2.png raw/grow-15.5.png raw/grow-23.5.png raw/tour-1800.png raw/tour-670.png raw/meshy-1/start.jpg raw/meshy-2/start.jpg raw/meshy-3/start.jpg; do
   i=$((i + 1))
   cwebp -quiet -q 72 -resize 1280 0 "$src" -o "$OUT/g$i.webp"
   cwebp -quiet -q 72 -resize 640 0 "$src" -o "$OUT/g$i-640.webp"

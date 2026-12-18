@@ -15,7 +15,7 @@ const TOUR_SIZES = process.argv.slice(3).filter((a) => /^\d+x\d+$/.test(a)).map(
 const sizes = TOUR_SIZES.length ? TOUR_SIZES : [[1920, 1080]];
 const [WIN_W, WIN_H] = TOUR ? [Math.max(...sizes.map((s) => s[0])), Math.max(...sizes.map((s) => s[1]))] : [W, H];
 // store = ?store scene; drag = orbit px (sign = direction); zoom = wheel per step (negative = in);
-// setup = JS run before recording; ui = keep the game UI and take a still only; run = in-page promise that drives the camera instead of a drag, ms = its length.
+// setup = JS run before recording; ui = keep the game UI and take a still only; still = hide the UI and take a still only; run = in-page promise that drives the camera instead of a drag, ms = its length.
 const SHOTS = [
   { name: 'scene-1', store: 1, drag: 70, zoom: -0.6, setup: `dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))` }, // the open zones palette tints the terrain
   { name: 'scene-2', store: 2, drag: -60, zoom: -0.4 },
@@ -23,6 +23,10 @@ const SHOTS = [
   { name: 'scene-4', store: 4, drag: -45, zoom: 0 },
   { name: 'scene-5', store: 5, drag: 60, zoom: -0.5 },
   { name: 'grow', store: 'grow', run: 'storeGrow(24000)', ms: 24000 },
+  // Gallery stills of the Meshy building street (?store=meshy): still = no clip, just start.jpg.
+  { name: 'meshy-1', store: 'meshy', still: true, setup: `storeLook('coal', 15, 0.6)` },
+  { name: 'meshy-2', store: 'meshy', still: true, setup: `storeLook('policehq', 13, -0.5)` },
+  { name: 'meshy-3', store: 'meshy', still: true, setup: `storeLook('hotel', 15, 0.4)` },
   // A few months at top speed so the growth chart has data (the showcase city starts with an empty history).
   { name: 'people', store: 1, ui: true, setup: `new Promise((r) => { document.querySelector('#speed [data-s="4"]').click(); setTimeout(() => { document.querySelector('#speed [data-s="0"]').click(); document.querySelector('[data-open="stats"]').click(); document.querySelector('[data-tab="people"]').click(); r(); }, 45000); })` },
 ].filter((s) => process.argv.length < 4 || process.argv.slice(3).includes(s.name));
@@ -85,7 +89,7 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: false });
   if (TOUR) for (const size of sizes) await tour(size);
-  else for (const { name, store, drag, zoom, setup, ui, run, ms = CLIP_MS } of SHOTS) {
+  else for (const { name, store, drag, zoom, setup, ui, still: only, run, ms = CLIP_MS } of SHOTS) {
     const dir = `raw/${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(`${dir}/frames`, { recursive: true });
     await send('Page.navigate', { url: `${BASE}?store=${store}` });
     await ready();
@@ -95,6 +99,7 @@ try {
     await hideUi();
     await sleep(4000);
     await still(`${dir}/start.jpg`);
+    if (only) { console.log(`${dir}: still`); continue; }
     const frames = [];
     onFrame = (p) => { const f = `${dir}/frames/${String(frames.length).padStart(5, '0')}.jpg`; writeFileSync(f, Buffer.from(p.data, 'base64')); frames.push([f, p.metadata.timestamp]); };
     await send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * SCALE, maxHeight: H * SCALE, everyNthFrame: 1 });
